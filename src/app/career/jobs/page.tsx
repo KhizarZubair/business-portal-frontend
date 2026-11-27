@@ -1,2 +1,7 @@
 import { redirect } from "next/navigation";
-export default function JobsPage() { redirect("/dashboard"); }
+
+export const instant = false;
+
+export default function JobsPage() {
+  redirect("/dashboard");
+}

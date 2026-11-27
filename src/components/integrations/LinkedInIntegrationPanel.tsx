@@ -16,7 +16,16 @@ type LinkedInAccount = {
   token_expires_at: string | null;
 };
 
-type ConnectionResponse = { accounts: LinkedInAccount[] };
+type ConnectionResponse = {
+  accounts: LinkedInAccount[];
+  setup?: {
+    scopes?: string[];
+  };
+  capabilities?: {
+    publishing?: boolean;
+    publishing_reason?: string | null;
+  };
+};
 
 async function fetchLinkedInConnection(): Promise<ConnectionResponse> {
   const response = await fetch("/api/portal/integrations/linkedin", { cache: "no-store" });
@@ -39,7 +48,6 @@ export default function LinkedInIntegrationPanel() {
   const loadConnection = useCallback(async () => {
     setLoading(true);
     setError("");
-
     try {
       setConnection(await fetchLinkedInConnection());
     } catch (reason) {
@@ -56,13 +64,9 @@ export default function LinkedInIntegrationPanel() {
     async function loadInitialConnection() {
       try {
         const data = await fetchLinkedInConnection();
-        if (active) {
-          setConnection(data);
-        }
+        if (active) setConnection(data);
       } catch (reason) {
-        if (active) {
-          setError(reason instanceof Error ? reason.message : "Unable to load LinkedIn connection.");
-        }
+        if (active) setError(reason instanceof Error ? reason.message : "Unable to load LinkedIn connection.");
       } finally {
         if (active) {
           setLoading(false);
@@ -108,9 +112,7 @@ export default function LinkedInIntegrationPanel() {
   }
 
   async function disconnect() {
-    if (!window.confirm("Disconnect LinkedIn from this Business Portal account?")) {
-      return;
-    }
+    if (!window.confirm("Disconnect LinkedIn from this Business Portal account?")) return;
 
     setWorking(true);
     setError("");
@@ -120,9 +122,7 @@ export default function LinkedInIntegrationPanel() {
       const response = await fetch("/api/portal/integrations/linkedin", { method: "DELETE" });
       const result = await response.json();
 
-      if (!response.ok) {
-        throw new Error(result?.message ?? "Unable to disconnect LinkedIn.");
-      }
+      if (!response.ok) throw new Error(result?.message ?? "Unable to disconnect LinkedIn.");
 
       setNotice("LinkedIn account disconnected.");
       await loadConnection();
@@ -134,6 +134,7 @@ export default function LinkedInIntegrationPanel() {
   }
 
   const account = connection?.accounts?.[0] ?? null;
+  const configuredScopes = connection?.setup?.scopes ?? [];
 
   return (
     <div className="mx-auto max-w-[1050px] space-y-6">
@@ -198,6 +199,17 @@ export default function LinkedInIntegrationPanel() {
           </div>
         )}
       </section>
+
+      {connection && configuredScopes.length > 0 && (
+        <section className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+          <p className="text-[11px] font-semibold text-slate-700">Configured OAuth scopes</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {configuredScopes.map((scope) => (
+              <span key={scope} className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] text-slate-600">{scope}</span>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

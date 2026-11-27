@@ -1,2 +1,7 @@
 import { redirect } from "next/navigation";
-export default function LinkedInStudioPage() { redirect("/integrations/linkedin"); }
+
+export const instant = false;
+
+export default function LinkedInStudioPage() {
+  redirect("/integrations/linkedin/studio");
+}

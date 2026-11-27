@@ -3,11 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "dev:all": "concurrently -k -n FRONTEND,BACKEND -c blue,green \"npm run dev\" \"php ../portal-backend/artisan serve --host 127.0.0.1 --port 8000\"",
+    "dev": "concurrently -k -n FRONTEND,BACKEND -c blue,green \"next dev\" \"php -d upload_max_filesize=64M -d post_max_size=64M -d memory_limit=512M -d max_execution_time=120 ../portal-backend/artisan serve --host 127.0.0.1 --port 8000\"",
+    "dev:all": "concurrently -k -n FRONTEND,BACKEND -c blue,green \"next dev\" \"php -d upload_max_filesize=64M -d post_max_size=64M -d memory_limit=512M -d max_execution_time=120 ../portal-backend/artisan serve --host 127.0.0.1 --port 8000\"",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "dev:frontend": "next dev"
   },
   "dependencies": {
     "lucide-react": "^1.78.0",
